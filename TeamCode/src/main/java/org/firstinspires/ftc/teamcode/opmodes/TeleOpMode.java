@@ -40,7 +40,7 @@ public class TeleOpMode extends OpMode {
 
     @Override
     public void start() {
-        shooter.setVelocity(-1500);
+        shooter.setVelocity(-1650);
     }
 
 
@@ -48,8 +48,8 @@ public class TeleOpMode extends OpMode {
     public void loop() {
         DrivePowers powers = ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y,
-                gamepad1.left_stick_x,
-                gamepad1.right_stick_x,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x,
                 follower.pose().heading()
         );
 
@@ -63,17 +63,18 @@ public class TeleOpMode extends OpMode {
         // Math.toDegrees() is a built-in java method
 
         if (gamepad1.a) {
-            flowerServo.setPosition(0);
+            flowerServo.setPosition(1);
         }
 
         if (gamepad1.y) {
-            flowerServo.setPosition(1);
+            flowerServo.setPosition(.54);
         }
 
         if (gamepad1.right_trigger > 0) {
             intake1.setPower(gamepad1.right_trigger);
         } else if (gamepad1.left_trigger > 0) {
             intake1.setPower(-gamepad1.left_trigger);
+            intake2.setPower(-gamepad1.left_trigger);
 
         } else {
 
@@ -91,7 +92,7 @@ public class TeleOpMode extends OpMode {
         }
 
         if (gamepad1.b) {
-            shooter.setVelocity(-1500);
+            shooter.setVelocity(-1650);
         }
     }
 
