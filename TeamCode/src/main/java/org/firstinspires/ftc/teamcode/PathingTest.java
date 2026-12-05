@@ -13,20 +13,31 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+import org.firstinspires.ftc.teamcode.opmodes.TeleOpMode;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
 public class PathingTest extends LinearOpMode {
 
+    DcMotorEx intake1;
+    DcMotorEx intake2;
+    DcMotorEx shooter;
+
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56, 8, 90);
-    private final Pose path1 = poseFactory.of(22.8005, 42.7277, 135);
+    private final Pose start = poseFactory.of(58.5, 9.43, 90);
+    private final Pose path1 = poseFactory.of(12.36, 95.3055, 98.2375);
+    private final Pose path1Control1 = poseFactory.of(22.44509, 25.6395, 0);
+    private final Pose path1Segment1Start = poseFactory.of(12.63, 95.3055, 90);
+    private final Pose path1Segment1End = poseFactory.of(12.36, 95.3055, 135);
     private final Pose point2 = poseFactory.of(22.98, 102.1746, 70.4863);
     private final Pose point2Control1 = poseFactory.of(6.843, 56.6401, 0);
     private final Pose point3 = poseFactory.of(60.9503, 127.702, -5.5357);
@@ -40,19 +51,30 @@ public class PathingTest extends LinearOpMode {
     private final Pose point10Start = poseFactory.of(100.6227, 28.2581, 0);
     private final Pose point10 = poseFactory.of(55.2477, 12.7623, 90);
 
+    private Command shooterOn = instant(() -> shooter.setVelocity(-1650));
+    private Command shooterOff = instant(() -> shooter.setVelocity(0));
+    private Command intake1On = instant(() -> intake1.setPower(1));
+    private Command intake2On = instant(() -> intake2.setPower(1));
+
+    private Command intake1Off = instant(() -> intake1.setPower(0));
+    private Command intake2Off = instant(() -> intake2.setPower(0));
+    private Command pause = waitMs(2000);
+
+
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, path1()),
-                follow(follower, path2()),
-                follow(follower, path3()),
-                follow(follower, path4()),
-                follow(follower, path5()),
-                follow(follower, path6()),
-                follow(follower, path7()),
-                follow(follower, path8()),
-                follow(follower, path9()),
-                follow(follower, path10())
+                shooterOn,
+                pause,
+                intake1On,
+                intake2On,
+                pause,
+                intake1Off,
+                intake2Off,
+                shooterOff,
+                follow(follower, path1())
+
+
         );
     }
 
@@ -62,6 +84,11 @@ public class PathingTest extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
+        intake1 = hardwareMap.get(DcMotorEx.class, "intake1");
+        intake2 = hardwareMap.get(DcMotorEx.class, "intake2");
+        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+
+
 
         waitForStart();
         schedule(autoRoutine());
@@ -84,7 +111,7 @@ public class PathingTest extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.line(start, path1).linear(start, path1);
+        return Paths.curve(start, path1Control1, path1).heading(Interpolator.piecewise().until(0.174, Interpolator.linear(path1Segment1Start, path1Segment1End)).until(1, Interpolator.tangent));
     }
 
     public Path path2() {

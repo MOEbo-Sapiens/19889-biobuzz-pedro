@@ -46,14 +46,20 @@ public class TeleOpMode extends OpMode {
 
     @Override
     public void loop() {
-        DrivePowers powers = ManualDrive.fieldCentric(
+        /*
+        DrivePowers powers = follower.manual(
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
                 -gamepad1.right_stick_x,
                 follower.pose().heading()
         );
+         */
 
-        follower.manual(powers);
+        follower.manual(
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x
+        );
         follower.update();
         Pose robotPose = follower.pose(); // returns a Pose object
         telemetry.addData("velocity", shooter.getVelocity());
